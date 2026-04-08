@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Secure System{% endblock %}</title>
+<style>
+:root{
+  --white:#ffffff;
+  --black:#0a0a0a;
+  --page:#d9d9d9;
+  --green:#16a34a;
+  --green-bg:#dcfce7;
+  --green-border:#22c55e;
+  --red:#dc2626;
+  --red-bg:#fee2e2;
+  --red-border:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--page);color:var(--black);min-height:100vh;line-height:1.5}
+nav{background:var(--black);border-bottom:3px solid var(--black);padding:14px 24px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav a{color:#e5e5e5;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:4px;border:1px solid transparent}
+nav a:hover,nav a.active{color:var(--black);background:var(--white);border-color:var(--white)}
+nav .brand{color:var(--white);font-weight:700;font-size:16px;margin-right:auto;letter-spacing:-0.02em}
+nav a.nav-out{color:#fca5a5;margin-left:auto;border-color:transparent}
+nav a.nav-out:hover{color:var(--white);background:var(--red);border-color:var(--red)}
+.container{max-width:900px;margin:28px auto;padding:0 20px}
+.card{background:var(--white);border:2px solid var(--black);border-radius:4px;padding:24px;margin-bottom:20px;box-shadow:4px 4px 0 var(--black)}
+.card h2{font-size:17px;font-weight:700;color:var(--black);margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .badge{font-size:11px;background:var(--white);color:var(--black);padding:3px 10px;border-radius:3px;font-weight:600;border:2px solid var(--black)}
+label{display:block;font-size:13px;color:var(--black);margin-bottom:6px;font-weight:600}
+input[type=text],input[type=password],textarea{width:100%;padding:10px 12px;background:var(--white);border:2px solid var(--black);border-radius:4px;color:var(--black);font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--green-bg)}
+textarea{font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
+.btn{padding:10px 18px;border:2px solid var(--black);border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;background:var(--white);color:var(--black)}
+.btn:hover{background:var(--page)}
+.btn-primary{background:var(--black);color:var(--white);border-color:var(--black)}
+.btn-primary:hover{background:#262626;color:var(--white)}
+.btn-success{background:var(--green);color:var(--white);border-color:var(--green)}
+.btn-success:hover{background:#15803d;border-color:#15803d;color:var(--white)}
+.btn-danger{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn-danger:hover{background:#b91c1c;border-color:#b91c1c;color:var(--white)}
+.btn-warning{background:var(--white);color:var(--black);border:2px solid var(--black)}
+.btn-warning:hover{background:var(--page)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.alert{padding:14px 16px;border-radius:4px;margin-bottom:14px;font-size:14px;border:2px solid var(--black);font-weight:500}
+.alert-success{background:var(--green-bg);color:#14532d;border-color:var(--green)}
+.alert-danger{background:var(--red-bg);color:#7f1d1d;border-color:var(--red)}
+.alert-info{background:var(--white);color:var(--black);border-color:var(--black)}
+.alert-warning{background:var(--white);color:var(--black);border:2px solid var(--black);border-left-width:6px;border-left-color:#ca8a04}
+code,pre{font-family:ui-monospace,monospace;font-size:12px}
+pre{background:var(--white);border:2px solid var(--black);border-radius:4px;padding:14px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;color:var(--black)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field-group{margin-bottom:14px}
+.tag{display:inline-block;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:700;border:2px solid var(--black);background:var(--white);color:var(--black)}
+.tag-green{background:var(--green-bg);color:#14532d;border-color:var(--green)}
+.tag-red{background:var(--red-bg);color:#7f1d1d;border-color:var(--red)}
+.tag-blue,.tag-purple{background:var(--white);color:var(--black);border-color:var(--black)}
+table{width:100%;border-collapse:collapse;font-size:13px;border:2px solid var(--black)}
+th{text-align:left;padding:10px 12px;color:var(--black);font-weight:700;border-bottom:2px solid var(--black);background:var(--white)}
+td{padding:10px 12px;border-bottom:1px solid var(--black);color:var(--black);background:var(--white)}
+tr:last-child td{border-bottom:none}
+.step-num{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;background:var(--black);color:var(--white);border:2px solid var(--black);border-radius:50%;font-size:11px;font-weight:700;margin-right:8px;flex-shrink:0}
+.step{display:flex;align-items:flex-start;padding:10px 0;border-bottom:1px solid #bbb}
+.step:last-child{border-bottom:none}
+hr{border:none;border-top:2px solid var(--black);margin:18px 0}
+.mono{font-family:ui-monospace,monospace;font-size:11px;color:var(--black)}
+.text-muted{color:#404040;font-size:13px}
+.text-muted-sm{color:#525252;font-size:12px}
+h3.section-title{font-size:14px;color:var(--black);margin-bottom:10px;font-weight:700}
+a.inline-link{color:var(--black);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+a.inline-link:hover{color:var(--green)}
+.callout{margin-top:16px;padding:14px;background:var(--white);border-radius:4px;border:2px solid var(--black);font-size:13px;color:var(--black)}
+.callout-title{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--black)}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Secure System</span>
+  <a href="{{ url_for('login') }}">Login</a>
+  <a href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('protected') }}">Protected</a>
+  <a href="{{ url_for('sign_page') }}">Signatures</a>
+  <a href="{{ url_for('bonus_page') }}">Bonus Attacks</a>
+  <a href="{{ url_for('logout') }}" class="nav-out">Logout</a>
+</nav>
+<div class="container">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+{% block content %}{% endblock %}
+</div>
+</body>
+</html>

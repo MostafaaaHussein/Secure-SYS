@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Bonus – Signature Attacks{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Signature attacks <span class="badge">Bonus +3</span></h2>
+  <p class="text-muted" style="margin-bottom:20px">
+    Based on Wong (Page 150). These attacks demonstrate vulnerabilities in
+    <b>textbook RSA</b> (no padding). Real-world RSA-PSS is not directly vulnerable,
+    but understanding these attacks explains WHY PSS and PKI exist.
+  </p>
+
+  <div class="grid2" style="margin-bottom:20px">
+    <form method="POST">
+      <input type="hidden" name="attack" value="key_substitution">
+      <button type="submit" class="btn btn-danger" style="width:100%">
+        Key substitution attack
+      </button>
+    </form>
+    <form method="POST">
+      <input type="hidden" name="attack" value="message_key_substitution">
+      <button type="submit" class="btn btn-warning" style="width:100%">
+        Message-key substitution attack
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if result %}
+<div class="card">
+  <h2 style="font-size:16px">
+    {% if result.verdict %}
+      <span class="tag tag-red">Attack succeeded</span>
+    {% else %}
+      <span class="tag tag-green">Attack failed</span>
+    {% endif %}
+    &nbsp; {{ result.type }}
+  </h2>
+
+  <h3 class="section-title" style="margin-top:16px">Step-by-step execution</h3>
+  {% for step_name, step_val in result.steps %}
+  <div style="display:grid;grid-template-columns:200px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #0a0a0a;font-size:13px">
+    <span style="font-weight:600;color:#404040">{{ step_name }}</span>
+    <code style="word-break:break-all;font-size:12px;font-family:ui-monospace,monospace">{{ step_val }}</code>
+  </div>
+  {% endfor %}
+
+  <div class="callout" style="margin-top:20px;border-left:6px solid #0a0a0a">
+    <p class="callout-title">Explanation</p>
+    <p class="text-muted" style="line-height:1.7">{{ result.explanation }}</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 style="font-size:15px">Theory: why these attacks exist</h2>
+
+  <p class="text-muted" style="margin-bottom:12px;line-height:1.8">
+    <b style="color:#0a0a0a">Textbook RSA vulnerability:</b> In raw/textbook RSA,
+    <code>Sign(M) = M^d mod n</code> and <code>Verify(M, S) = (S^e mod n == M)</code>.
+    This algebraic structure can be exploited.
+  </p>
+
+  <table>
+    <tr><th>Attack</th><th>What the attacker does</th><th>Why it works</th><th>Defence</th></tr>
+    <tr>
+      <td><span class="tag tag-red">Key Substitution</span></td>
+      <td>Generates new (e2, d2) with same n. Re-signs original M.</td>
+      <td>Same n → same group. Arithmetic still valid.</td>
+      <td>PKI / certificate chain ties key to identity.</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-red">Msg-Key Substitution</span></td>
+      <td>Creates own keypair. Picks random S', computes M'=S'^e mod n.</td>
+      <td>Verify is just a math check. Always passes for own key.</td>
+      <td>PKI: receiver verifies signer's certificate before trusting.</td>
+    </tr>
+  </table>
+
+  <div class="callout text-muted" style="margin-top:16px;font-size:13px">
+    <b style="color:#0a0a0a">Why RSA-PSS and real-world systems resist these attacks:</b><br>
+    PSS (Probabilistic Signature Scheme) adds randomised padding, binding the signature to a specific key size and salt.
+    PKI (X.509 certificates) binds a public key to a verified identity, so key substitution requires forging a certificate.
+    Together they make both attacks computationally infeasible at 2048+ bit key sizes.
+  </div>
+</div>
+{% endblock %}

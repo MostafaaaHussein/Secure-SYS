@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Digital Signatures{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>RSA digital signatures <span class="badge">Part B</span></h2>
+  <p class="text-muted" style="margin-bottom:20px">
+    Demonstrates key-pair generation, file signing, and signature verification with RSA-PSS + SHA-256.
+  </p>
+
+  <!-- Step 1: Generate Keys -->
+  <h3 class="section-title">
+    <span class="step-num">1</span> Generate RSA key pair
+  </h3>
+  <form method="POST">
+    <input type="hidden" name="action" value="generate_keys">
+    <button type="submit" class="btn btn-primary btn-sm">Generate 2048-bit RSA Key Pair</button>
+    {% if keys_exist %}<span class="tag tag-green" style="margin-left:12px">Keys exist</span>{% endif %}
+  </form>
+
+  {% if keys_exist %}
+  <div style="margin-top:16px" class="grid2">
+    <div>
+      <label>Public Key (PEM)</label>
+      <pre style="max-height:140px;overflow-y:auto">{{ pub_pem }}</pre>
+    </div>
+    <div>
+      <label>Private key (PEM) <span class="text-muted-sm">— keep secret</span></label>
+      <pre style="max-height:140px;overflow-y:auto">{{ priv_pem }}</pre>
+    </div>
+  </div>
+  {% endif %}
+
+  <hr>
+
+  <!-- Step 2: Sign File -->
+  <h3 class="section-title">
+    <span class="step-num">2</span> Sign a file
+  </h3>
+  <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="action" value="sign_file">
+    <div class="field-group">
+      <label>File content (type directly or upload below)</label>
+      <textarea name="file_text" rows="4" placeholder="Type file content here...">{{ file_content or 'This is a test document.\nIt will be signed with RSA.' }}</textarea>
+    </div>
+    <div class="field-group">
+      <label>Or upload a file</label>
+      <input type="file" name="file" class="text-muted" style="font-size:13px">
+    </div>
+    <button type="submit" class="btn btn-success btn-sm" {% if not keys_exist %}disabled{% endif %}>
+      Sign with Private Key
+    </button>
+  </form>
+
+  {% if sig_b64 %}
+  <div style="margin-top:16px">
+    <label>Signature (Base64-encoded RSA-PSS signature):</label>
+    <pre style="max-height:80px;overflow-y:auto">{{ sig_b64 }}</pre>
+  </div>
+  {% endif %}
+
+  <hr>
+
+  <!-- Step 3 & 4: Verify -->
+  <h3 class="section-title">
+    <span class="step-num">3</span> Verify signature
+  </h3>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <form method="POST">
+      <input type="hidden" name="action" value="verify_original">
+      <button type="submit" class="btn btn-success btn-sm" {% if not sig_b64 %}disabled{% endif %}>
+        Verify original file
+      </button>
+    </form>
+    <form method="POST">
+      <input type="hidden" name="action" value="tamper_and_verify">
+      <button type="submit" class="btn btn-danger btn-sm" {% if not sig_b64 %}disabled{% endif %}>
+        Tamper file then verify
+      </button>
+    </form>
+  </div>
+
+  {% if file_content %}
+  <div style="margin-top:16px">
+    <label>File content being verified:</label>
+    <pre style="max-height:120px;overflow-y:auto">{{ file_content }}</pre>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 style="font-size:15px">How RSA-PSS signatures work</h2>
+  <div class="step"><span class="step-num">1</span><span>Generate RSA key pair: 2048-bit private key + matching public key</span></div>
+  <div class="step"><span class="step-num">2</span><span>Hash the file with <b>SHA-256</b> to get a fixed-size digest</span></div>
+  <div class="step"><span class="step-num">3</span><span>Sign the digest with the <b>private key</b> using PSS padding</span></div>
+  <div class="step"><span class="step-num">4</span><span>Distribute: file + signature + public key</span></div>
+  <div class="step"><span class="step-num">5</span><span>Verifier recomputes SHA-256 of received file</span></div>
+  <div class="step"><span class="step-num">6</span><span>Verifier uses <b>public key</b> to decrypt signature → check hash matches</span></div>
+  <div class="step"><span class="step-num">7</span><span>Any change to the file changes its hash → signature mismatch → rejected</span></div>
+</div>
+{% endblock %}

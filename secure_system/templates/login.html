@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div style="max-width:400px;margin:0 auto">
+<div class="card">
+  <h2>Login <span class="badge">Part A</span></h2>
+  <p class="text-muted" style="margin-bottom:20px">
+    Demo users: <code>alice / alice123</code> (admin) · <code>bob / bob456</code> (user)
+  </p>
+  <form method="POST">
+    <div class="field-group">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="alice or bob" required>
+    </div>
+    <div class="field-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="password" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 style="font-size:15px">How MAC protection works</h2>
+  <div class="step"><span class="step-num">1</span><span>User logs in with username + password</span></div>
+  <div class="step"><span class="step-num">2</span><span>Server builds cookie: <code>username + role + expiry</code></span></div>
+  <div class="step"><span class="step-num">3</span><span>Server computes <b>HMAC-SHA256</b> with its <b>secret key</b> (never sent to client)</span></div>
+  <div class="step"><span class="step-num">4</span><span>Cookie = <code>base64(payload + MAC tag)</code> sent to browser</span></div>
+  <div class="step"><span class="step-num">5</span><span>On each request: server recomputes MAC, compares with received tag</span></div>
+  <div class="step"><span class="step-num">6</span><span>Any modification breaks the MAC → request rejected</span></div>
+</div>
+</div>
+{% endblock %}

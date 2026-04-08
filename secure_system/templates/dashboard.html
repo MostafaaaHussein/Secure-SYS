@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Cookie dashboard <span class="badge">Part A</span></h2>
+
+  {% if valid %}
+  <p style="margin-bottom:16px">
+    Logged in as <span class="tag tag-purple">{{ payload.username }}</span>
+    role <span class="tag tag-blue">{{ payload.role }}</span>
+    &nbsp;
+    <span class="tag tag-green">Cookie valid</span>
+  </p>
+  <p class="text-muted" style="margin-bottom:20px">
+    Cookie expires at: {{ payload.expires_at }} (Unix timestamp)
+  </p>
+  {% else %}
+  <p><span class="tag tag-red">No valid session</span> &nbsp; {{ reason }}</p>
+  <p style="margin-top:12px"><a href="{{ url_for('login') }}" class="inline-link">Login first</a></p>
+  {% endif %}
+</div>
+
+{% if cookie_raw %}
+<div class="card">
+  <h2 style="font-size:15px">Raw cookie value <small class="text-muted" style="font-weight:400">(visible in browser DevTools → Application → Cookies)</small></h2>
+  <pre>{{ cookie_raw }}</pre>
+  <p class="text-muted-sm" style="margin-top:8px">
+    This is Base64-encoded JSON containing: <code>payload</code> (username, role, expiry) and <code>mac</code> (HMAC-SHA256 tag).
+    The secret key used to generate the MAC is <b>NOT</b> in this value.
+  </p>
+</div>
+
+<div class="card">
+  <h2 style="font-size:15px">Live cookie verifier</h2>
+  <p class="text-muted" style="margin-bottom:12px">
+    Paste any cookie value (try modifying it) and check if the server accepts it:
+  </p>
+  <textarea id="cookie_input" rows="3" placeholder="Paste cookie value here...">{{ cookie_raw }}</textarea>
+  <br><br>
+  <button class="btn btn-primary btn-sm" onclick="verifyCookie()">Verify Cookie</button>
+  &nbsp;
+  <button class="btn btn-warning btn-sm" onclick="tamperRole()">Tamper: change role to 'superadmin'</button>
+  <div id="verify_result" style="margin-top:16px"></div>
+</div>
+
+<div class="card">
+  <h2 style="font-size:15px">Tampering demo</h2>
+  <p class="text-muted" style="margin-bottom:12px">
+    To demonstrate tampering manually:
+  </p>
+  <ol class="text-muted" style="padding-left:20px;line-height:2">
+    <li>Open DevTools → Application → Cookies → <code>secure_session</code></li>
+    <li>Copy the value, decode it with Base64, and change <code>"role":"user"</code> to <code>"role":"superadmin"</code></li>
+    <li>Re-encode with Base64 and paste it back</li>
+    <li>Try to access <a href="{{ url_for('protected') }}" class="inline-link">/protected</a> — it will be rejected!</li>
+  </ol>
+</div>
+{% endif %}
+
+<script>
+async function verifyCookie() {
+  const val = document.getElementById('cookie_input').value.trim();
+  const resp = await fetch('/api/verify_cookie', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({cookie: val})
+  });
+  const data = await resp.json();
+  const div  = document.getElementById('verify_result');
+  if (data.valid) {
+    div.innerHTML = `<div class="alert alert-success">
+      Valid — MAC verification passed<br>
+      <code>username=${data.payload.username} | role=${data.payload.role}</code>
+    </div>`;
+  } else {
+    div.innerHTML = `<div class="alert alert-danger">
+      Rejected — ${data.reason}
+    </div>`;
+  }
+}
+
+function tamperRole() {
+  const val = document.getElementById('cookie_input').value.trim();
+  try {
+    const decoded = atob(val.replace(/-/g,'+').replace(/_/g,'/'));
+    const obj = JSON.parse(decoded);
+    obj.payload.role = 'superadmin';
+    const tampered = btoa(JSON.stringify(obj)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+    document.getElementById('cookie_input').value = tampered;
+    document.getElementById('verify_result').innerHTML =
+      '<div class="alert alert-warning">Cookie tampered (role changed to superadmin). Click Verify to see rejection.</div>';
+  } catch(e) {
+    alert('Could not decode cookie: ' + e);
+  }
+}
+</script>
+{% endblock %}

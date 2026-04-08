@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Protected Resource{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Protected resource <span class="badge">Part A</span></h2>
+  <div class="alert alert-success">
+    Access granted — your cookie passed HMAC verification
+  </div>
+  <table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Username</td><td><span class="tag tag-purple">{{ payload.username }}</span></td></tr>
+    <tr><td>Role</td><td><span class="tag tag-blue">{{ payload.role }}</span></td></tr>
+    <tr><td>Expires at</td><td class="mono">{{ payload.expires_at }}</td></tr>
+  </table>
+  <hr>
+  <p class="text-muted">
+    This page was only accessible because the HMAC tag in your cookie matched what the server
+    recomputed. Any modification of the cookie payload (e.g., changing the role) would have
+    caused an HMAC mismatch and rejected the request.
+  </p>
+</div>
+{% endblock %}
